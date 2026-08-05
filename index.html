@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Tebak Cepat: Kategori Badan Usaha</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+          },
+          colors: {
+            mentiBlue: '#1D4ED8',
+            mentiPurple: '#6D28D9',
+            mentiPink: '#DB2777',
+            mentiYellow: '#F59E0B',
+            mentiGreen: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-option {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-option:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.5);
+    }
+    .btn-option:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .timer-pulse {
+      animation: pulse-ring 1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between p-3 md:p-6 font-sans select-none overflow-x-hidden">
+
+  <!-- TOP BAR / HEADER -->
+  <header class="max-w-5xl w-full mx-auto flex justify-between items-center py-3 px-4 glass-card rounded-2xl mb-4">
+    <div class="flex items-center space-x-3">
+      <div class="bg-gradient-to-r from-amber-400 to-rose-500 p-2.5 rounded-xl text-slate-900 shadow-lg">
+        <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
+      </div>
+      <div>
+        <h1 class="font-display text-lg md:text-xl font-bold tracking-wide bg-gradient-to-r from-amber-300 via-pink-400 to-purple-300 bg-clip-text text-transparent">
+          TEBAK CEPAT BADAN USAHA
+        </h1>
+        <p class="text-xs text-slate-300">Ekonomi / IPS • Ice Breaking Interaktif</p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="flex items-center space-x-2">
+      <!-- Sound Toggle -->
+      <button id="btnSound" onclick="toggleSound()" class="p-2.5 glass-card hover:bg-white/20 rounded-xl transition text-slate-200">
+        <i id="soundIcon" data-lucide="volume-2" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Teacher Script Modal Toggle -->
+      <button onclick="toggleTeacherModal()" class="flex items-center space-x-1.5 px-3 py-2 bg-indigo-600/80 hover:bg-indigo-500 text-white font-semibold text-xs md:text-sm rounded-xl transition shadow-md border border-indigo-400/30">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Naskah Guru</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-4xl w-full mx-auto flex-grow flex flex-col justify-center my-auto">
+
+    <!-- SCREEN 1: LOBBY / START -->
+    <section id="screenLobby" class="glass-card rounded-3xl p-6 md:p-10 text-center shadow-2xl relative overflow-hidden border border-white/10">
+      <div class="absolute -top-10 -right-10 w-40 h-40 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="inline-flex items-center space-x-2 px-4 py-1.5 bg-amber-400/10 border border-amber-400/30 text-amber-300 rounded-full text-xs md:text-sm font-semibold mb-6">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>Gamification & Diagnostic Assessment</span>
+      </div>
+
+      <h2 class="font-display text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
+        Siapa Paling Cepat & Tepat? 🚀
+      </h2>
+      <p class="text-slate-300 max-w-xl mx-auto text-sm md:text-base mb-8">
+        Uji pengetahuanmu tentang BUMN, BUMS, BUMD, Koperasi, PT, CV, dan Firma dalam waktu singkat! Semakin cepat menjawab, semakin tinggi skor yang kamu raih!
+      </p>
+
+      <!-- Player Setup -->
+      <div class="max-w-md mx-auto space-y-5 mb-8">
+        <div>
+          <label class="block text-left text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">Nama / Julukan Keren Kamu:</label>
+          <div class="relative">
+            <input type="text" id="playerName" placeholder="Contoh: Rian Si Kilat" maxlength="20"
+                   class="w-full bg-slate-900/80 border border-slate-700 text-white rounded-xl py-3.5 px-4 pl-11 focus:outline-none focus:ring-2 focus:ring-amber-400 font-semibold text-base shadow-inner">
+            <i data-lucide="user" class="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400"></i>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-left text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">Pilih Avatar:</label>
+          <div class="flex justify-between space-x-2" id="avatarSelector">
+            <!-- Dynamic Avatars via JS -->
+          </div>
+        </div>
+
+        <!-- Timer Setting -->
+        <div class="flex items-center justify-between glass-card p-3 rounded-xl">
+          <span class="text-xs md:text-sm font-medium text-slate-300">Waktu Per Soal:</span>
+          <div class="flex space-x-2">
+            <button onclick="setTimer(10)" id="timer10Btn" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950">10 Detik</button>
+            <button onclick="setTimer(15)" id="timer15Btn" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">15 Detik</button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startGame()" class="w-full max-w-md py-4 bg-gradient-to-r from-amber-400 via-rose-500 to-purple-600 hover:from-amber-300 hover:to-purple-500 text-slate-950 font-display font-extrabold text-lg md:text-xl rounded-2xl shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition transform flex items-center justify-center space-x-2 mx-auto">
+        <span>MULAI GAME SEKARANG</span>
+        <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+      </button>
+    </section>
+
+    <!-- SCREEN 2: GAMEPLAY -->
+    <section id="screenGame" class="hidden flex-col space-y-4">
+      <!-- Info Header Bar -->
+      <div class="flex justify-between items-center glass-card px-5 py-3 rounded-2xl">
+        <div class="flex items-center space-x-3">
+          <span id="playerAvatarDisplay" class="text-2xl">⚡</span>
+          <div>
+            <div id="displayName" class="font-bold text-sm text-white">Pemain</div>
+            <div class="text-xs text-amber-400 font-semibold flex items-center">
+              <i data-lucide="trophy" class="w-3 h-3 mr-1"></i>
+              <span id="scoreDisplay">0 Poin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Counter -->
+        <div class="px-3 py-1 bg-white/10 rounded-full text-xs font-bold text-slate-200 border border-white/10">
+          Soal <span id="qCurrentNum">1</span> / <span id="qTotalNum">4</span>
+        </div>
+
+        <!-- Timer Circle -->
+        <div class="flex items-center space-x-2">
+          <div class="relative flex items-center justify-center">
+            <div id="timerRing" class="w-12 h-12 rounded-full border-4 border-amber-400 flex items-center justify-center font-display font-bold text-lg text-amber-300 bg-slate-900/80 shadow-lg">
+              10
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden border border-white/10">
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-800/80 h-2 rounded-full mb-6 overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-rose-500 h-full w-0 transition-all duration-300"></div>
+        </div>
+
+        <div class="mb-2 inline-block px-3 py-1 bg-indigo-500/20 text-indigo-300 rounded-lg text-xs font-semibold border border-indigo-500/30">
+          <span id="qCategory">BUMN / BUMS</span>
+        </div>
+
+        <h3 id="questionText" class="text-lg md:text-2xl font-bold text-white mb-6 leading-relaxed min-h-[4rem] flex items-center">
+          Memuat pertanyaan...
+        </h3>
+
+        <!-- Options Grid -->
+        <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Real-time Teacher Narration Box (Mental Feedback) -->
+      <div id="teacherNarrationBox" class="glass-card rounded-2xl p-4 border-l-4 border-amber-400 bg-slate-900/60 hidden transition-all">
+        <div class="flex items-start space-x-3">
+          <div class="bg-amber-400/20 p-2 rounded-xl text-amber-300 shrink-0">
+            <i data-lucide="megaphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-amber-300 uppercase tracking-wider block mb-0.5">Naskah Refleksi Guru:</span>
+            <p id="teacherNarrationText" class="text-xs md:text-sm text-slate-200 italic">
+              "Ingat, makin cepat jawab, poin makin tinggi!"
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: FEEDBACK / EXPLANATION MODAL -->
+    <div id="feedbackModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden">
+      <div class="glass-card max-w-md w-full rounded-3xl p-6 md:p-8 text-center shadow-2xl border border-white/20 relative animate-bounce-short">
+        <div id="feedbackIconContainer" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 shadow-xl">
+          🎉
+        </div>
+        <h3 id="feedbackTitle" class="font-display text-2xl md:text-3xl font-bold mb-2 text-white">
+          Jawaban Tepat!
+        </h3>
+        <p id="feedbackPoints" class="text-amber-300 font-bold text-sm mb-4">+1250 Poin Kecepatan</p>
+
+        <div class="bg-slate-900/80 p-4 rounded-2xl text-left border border-slate-700/50 mb-6 space-y-2">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Penjelasan Ringkas:</span>
+          <p id="feedbackExplanation" class="text-xs md:text-sm text-slate-200 leading-relaxed">
+            BUMN dimiliki oleh negara untuk kepentingan umum dan pendapatan negara.
+          </p>
+        </div>
+
+        <button onclick="nextQuestion()" class="w-full py-3.5 bg-gradient-to-r from-amber-400 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 font-display font-bold text-base rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+          <span>LANJUT SOAL BERIKUTNYA</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: LEADERBOARD & REFLECTION (GAME OVER) -->
+    <section id="screenResult" class="hidden glass-card rounded-3xl p-6 md:p-10 shadow-2xl text-center border border-white/10 relative">
+      <div class="inline-flex items-center space-x-2 px-4 py-1.5 bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 rounded-full text-xs font-semibold mb-4">
+        <i data-lucide="award" class="w-4 h-4"></i>
+        <span>Kuis Selesai • Hasil Papan Skor</span>
+      </div>
+
+      <h2 class="font-display text-3xl md:text-4xl font-extrabold text-white mb-2">
+        🏆 Juara Tebak Cepat!
+      </h2>
+      <p class="text-slate-300 text-sm mb-6">Selamat untuk para pemenang papan skor tertinggi!</p>
+
+      <!-- Podium Top 3 -->
+      <div class="grid grid-cols-3 gap-2 md:gap-4 max-w-md mx-auto items-end mb-8">
+        <!-- Rank 2 -->
+        <div class="glass-card p-3 rounded-2xl border-slate-400/30 flex flex-col items-center">
+          <div class="text-2xl mb-1">🥈</div>
+          <div class="text-xs font-bold text-slate-200 truncate w-full">Siti A.</div>
+          <div class="text-[10px] text-amber-300 font-semibold">3,240 Pts</div>
+          <div class="w-full bg-slate-700/60 h-16 rounded-b-xl mt-2 flex items-center justify-center font-bold text-slate-400">#2</div>
+        </div>
+        <!-- Rank 1 -->
+        <div class="glass-card p-4 rounded-2xl border-amber-400/50 bg-amber-500/10 flex flex-col items-center transform -translate-y-2">
+          <div class="text-3xl mb-1">👑</div>
+          <div id="winnerName" class="text-sm font-extrabold text-amber-300 truncate w-full">Kamu</div>
+          <div id="winnerScore" class="text-xs text-amber-200 font-bold">4,150 Pts</div>
+          <div class="w-full bg-gradient-to-t from-amber-500 to-amber-400 h-24 rounded-b-xl mt-2 flex items-center justify-center font-extrabold text-slate-950 text-xl">#1</div>
+        </div>
+        <!-- Rank 3 -->
+        <div class="glass-card p-3 rounded-2xl border-amber-700/30 flex flex-col items-center">
+          <div class="text-2xl mb-1">🥉</div>
+          <div class="text-xs font-bold text-slate-200 truncate w-full">Budi K.</div>
+          <div class="text-[10px] text-amber-300 font-semibold">2,890 Pts</div>
+          <div class="w-full bg-slate-800/80 h-12 rounded-b-xl mt-2 flex items-center justify-center font-bold text-slate-500">#3</div>
+        </div>
+      </div>
+
+      <!-- Bridging / Refleksi Guru Box -->
+      <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-5 text-left mb-8 space-y-3">
+        <div class="flex items-center space-x-2 text-indigo-300 font-bold text-sm">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <span>Jembatan Refleksi ke Materi Utama (Bridging)</span>
+        </div>
+        <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+          "Dari game singkat tadi, ternyata di sekitar kita ada banyak sekali jenis badan usaha. Ada milik negara (BUMN), milik swasta (BUMS), milik daerah (BUMD), hingga Koperasi."
+        </p>
+        <div class="p-3 bg-slate-900/80 rounded-xl border border-indigo-400/20 text-xs text-amber-200 font-medium space-y-1">
+          <div>❓ <strong>Pertanyaan Pemantik:</strong> Mengapa bentuknya harus beda-beda?</div>
+          <div>❓ Apa bedanya PT, CV, dan Firma? Mana yang paling cocok kalau kalian mau bikin bisnis sendiri?</div>
+        </div>
+      </div>
+
+      <!-- Restart Actions -->
+      <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 justify-center">
+        <button onclick="resetGame()" class="py-3.5 px-6 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center space-x-2 border border-slate-600">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Main Lagi</span>
+        </button>
+        <button onclick="toggleTeacherModal()" class="py-3.5 px-6 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center space-x-2 shadow-lg">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Lihat Panduan Skenario Pembelajaran</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TEACHER SCRIPT & LESSON PLAN MODAL -->
+  <div id="teacherModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden">
+    <div class="glass-card max-w-2xl w-full max-h-[85vh] rounded-3xl p-6 md:p-8 shadow-2xl border border-white/20 overflow-y-auto">
+      <div class="flex justify-between items-center pb-4 border-b border-white/10 mb-4">
+        <div class="flex items-center space-x-2 text-amber-400 font-bold">
+          <i data-lucide="clapperboard" class="w-5 h-5"></i>
+          <h3 class="text-lg font-display">Naskah Guru & Langkah Pelaksanaan Skenario</h3>
+        </div>
+        <button onclick="toggleTeacherModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <div class="space-y-6 text-left text-xs md:text-sm text-slate-200">
+        <!-- Section A -->
+        <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-700/50">
+          <h4 class="font-bold text-amber-300 text-sm mb-2 flex items-center">
+            <span class="w-6 h-6 bg-amber-400/20 rounded-full inline-flex items-center justify-center text-amber-300 mr-2 text-xs">A</span>
+            Pengondisian Awal & Aspirasi Energi (2 Menit)
+          </h4>
+          <p class="italic text-slate-300 mb-2">Guru berdiri di depan kelas dengan gestur ramah, senyum lebar, dan nada suara penuh semangat.</p>
+          <div class="p-3 bg-indigo-950/50 rounded-xl text-indigo-200 border-l-2 border-indigo-400 space-y-2">
+            <p><strong>Guru:</strong> "Selamat pagi/siang semuanya! Gimana kabarnya hari ini? Masih penuh energi, kan? Sebelum kita masuk ke petualangan materi hari ini, saya punya tantangan khusus buat kalian. Siapa di sini yang merasa paling cepat dan tepat kalau menjawab tebak-tebakan?"</p>
+            <p><strong>Guru:</strong> "Oke! Hari ini kita mau main Tebak Cepat Kategori Badan Usaha! Siapkan HP kalian, pilih avatar paling keren kalian. Kita lihat siapa yang bakal bertengger di puncak Leaderboard hari ini!"</p>
+          </div>
+        </div>
+
+        <!-- Section B -->
+        <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-700/50">
+          <h4 class="font-bold text-amber-300 text-sm mb-2 flex items-center">
+            <span class="w-6 h-6 bg-amber-400/20 rounded-full inline-flex items-center justify-center text-amber-300 mr-2 text-xs">B</span>
+            Pelaksanaan Game Tebak Cepat (5 Menit)
+          </h4>
+          <p class="text-slate-300">Gunakan tombol presenter atau proyeksikan layar ini ke depan kelas. Pandu kuis secara live dengan nada presenter TV yang energik!</p>
+        </div>
+
+        <!-- Section C & D -->
+        <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-700/50">
+          <h4 class="font-bold text-amber-300 text-sm mb-2 flex items-center">
+            <span class="w-6 h-6 bg-amber-400/20 rounded-full inline-flex items-center justify-center text-amber-300 mr-2 text-xs">C</span>
+            Apresiasi & Refleksi Jembatan (2 Menit)
+          </h4>
+          <p class="text-slate-300 mb-2">Berikan apresiasi pada Top 3 Papan Skor, lalu beralih ke pertanyaan pemantik untuk memasuki materi inti.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-white/10 text-right">
+        <button onclick="toggleTeacherModal()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl transition">
+          Tutup Panduan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="max-w-5xl w-full mx-auto text-center py-3 text-xs text-slate-400 mt-4">
+    Media Pembelajaran Interaktif • Modul Ekonomi/IPS SMA/SMP
+  </footer>
+
+  <!-- SCRIPT UTAMA GAME -->
+  <script>
+    // --- SOUND SYNTHESIZER (Web Audio API) ---
+    let isMuted = false;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+    }
+
+    function toggleSound() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('soundIcon');
+      if (isMuted) {
+        icon.setAttribute('data-lucide', 'volume-x');
+      } else {
+        icon.setAttribute('data-lucide', 'volume-2');
+      }
+      lucide.createIcons();
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'correct') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now); osc.stop(now + 0.4);
+      } else if (type === 'wrong') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(174.61, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      } else if (type === 'tick') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(800, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.start(now); osc.stop(now + 0.04);
+      } else if (type === 'fanfare') {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          gain.gain.setValueAtTime(0.15, now + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.3);
+          osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.3);
+        });
+      }
+    }
+
+    // --- DATA SOAL SKENARIO ---
+    const questionsData = [
+      {
+        category: "Soal 1 (Warm Up)",
+        question: "Kamu naik Kereta Api Indonesia (KAI) atau ngecas HP pake listrik PLN. Lembaga yang modalnya sebagian besar milik Negara ini disebut...",
+        options: [
+          { text: "BUMS (Swasta)", isCorrect: false },
+          { text: "BUMN (Negara)", isCorrect: true },
+          { text: "Koperasi", isCorrect: false },
+          { text: "BUMD (Daerah)", isCorrect: false }
+        ],
+        explanation: "BUMN (Badan Usaha Milik Negara) sebagian besar atau seluruh modalnya berasal dari kekayaan negara yang dipisahkan untuk melayani publik dan sumber pendapatan negara.",
+        narration: "Soal pertama buat pemanasan! Ingat, makin cepat jawab, poin makin tinggi! 3... 2... 1..."
+      },
+      {
+        category: "Soal 2 (Real-Life Context)",
+        question: "Warunk Upnormal, Indomaret, dan Tokopedia didirikan oleh pihak swasta murni untuk mencari keuntungan. Mereka masuk kategori...",
+        options: [
+          { text: "BUMN", isCorrect: false },
+          { text: "BUMD", isCorrect: false },
+          { text: "BUMS", isCorrect: true },
+          { text: "Koperasi", isCorrect: false }
+        ],
+        explanation: "BUMS (Badan Usaha Milik Swasta) didirikan dan dimodali sepenuhnya oleh individu atau kelompok swasta untuk memperoleh keuntungan.",
+        narration: "Ayo, tempat kalian nongkrong dan belanja online itu masuk mana? Murni swasta ya, bukan milik pemerintah!"
+      },
+      {
+        category: "Soal 3 (Tantangan Kategori Khusus)",
+        question: "Koperasi Sekolah didirikan atas prinsip kekeluargaan dan kesejahteraan bersama anggotanya. Landasan utama Koperasi adalah...",
+        options: [
+          { text: "Saham terbanyak", isCorrect: false },
+          { text: "Kekeluargaan", isCorrect: true },
+          { text: "Kekuasaan Direksi", isCorrect: false },
+          { text: "Modal Asing", isCorrect: false }
+        ],
+        explanation: "Sesuai UUD 1945 Pasal 33 dan gagasan Bung Hatta, Koperasi berlandaskan asas kekeluargaan untuk kesejahteraan bersama anggota.",
+        narration: "Ingat prinsip Bapak Koperasi kita, Bung Hatta! Kekeluargaan adalah kuncinya!"
+      },
+      {
+        category: "Soal 4 (Tebak Bentuk Hukum)",
+        question: "Perusahaan skala besar yang modalnya terbagi atas saham-saham, dan pemilik saham punya tanggung jawab terbatas disebut...",
+        options: [
+          { text: "Firma", isCorrect: false },
+          { text: "CV (Persekutuan Komanditer)", isCorrect: false },
+          { text: "Perseroan Terbatas (PT)", isCorrect: true },
+          { text: "Perum", isCorrect: false }
+        ],
+        explanation: "Perseroan Terbatas (PT) membagi modalnya dalam bentuk saham, di mana tanggung jawab pemegang saham hanya sebatas nilai saham yang dimiliki.",
+        narration: "Ini soal penentu! Siapa yang bakal jadi Juara Tebak Cepat hari ini?"
+      },
+      {
+        category: "Soal 5 (Badan Usaha Daerah)",
+        question: "Bank DKI, BPD Jateng, dan PAM Jaya adalah contoh badan usaha yang modalnya milik pemerintah daerah. Kategori ini dinamakan...",
+        options: [
+          { text: "BUMD", isCorrect: true },
+          { text: "BUMS", isCorrect: false },
+          { text: "Firma", isCorrect: false },
+          { text: "Koperasi", isCorrect: false }
+        ],
+        explanation: "BUMD (Badan Usaha Milik Daerah) didirikan oleh Pemerintah Daerah untuk mendorong perekonomian daerah dan pelayanan publik local.",
+        narration: "Perhatikan kata kunci 'Daerah'! BPD dan PDAM itu milik pemerintah daerah!"
+      },
+      {
+        category: "Soal 6 (Bentuk Persekutuan)",
+        question: "Bentuk usaha yang memiliki 'Sekutu Aktif' (pengelola bisnis) dan 'Sekutu Pasif' (hanya menanamkan modal) dinamakan...",
+        options: [
+          { text: "Firma", isCorrect: false },
+          { text: "CV (Persekutuan Komanditer)", isCorrect: true },
+          { text: "PT", isCorrect: false },
+          { text: "Koperasi", isCorrect: false }
+        ],
+        explanation: "Dalam CV (Commanditaire Vennootschap), terdapat sekutu komplementer (aktif) yang mengelola dan sekutu komanditer (pasif) yang menyetor modal.",
+        narration: "Ada yang aktif kelola, ada yang cuma nitip modal. Itu ciri khas CV!"
+      }
+    ];
+
+    // --- GAME STATE ---
+    const avatars = ['🚀', '⚡', '🔥', '🦁', '🦉', '👑'];
+    let selectedAvatar = avatars[0];
+    let playerName = "";
+    let timePerQuestion = 10;
+    let currentQIndex = 0;
+    let totalScore = 0;
+    let timerInterval = null;
+    let timeLeft = 10;
+    let isAnswered = false;
+
+    // --- INITIALIZATION ---
+    window.onload = function() {
+      lucide.createIcons();
+      renderAvatarSelector();
+      document.getElementById('qTotalNum').innerText = questionsData.length;
+    };
+
+    function renderAvatarSelector() {
+      const container = document.getElementById('avatarSelector');
+      container.innerHTML = avatars.map((av, idx) => `
+        <button onclick="selectAvatar('${av}', this)" class="avatar-btn p-2 text-xl md:text-2xl rounded-xl glass-card border ${idx === 0 ? 'border-amber-400 bg-amber-400/20' : 'border-slate-700'} hover:scale-110 transition">
+          ${av}
+        </button>
+      `).join('');
+    }
+
+    function selectAvatar(av, btn) {
+      selectedAvatar = av;
+      document.querySelectorAll('.avatar-btn').forEach(b => {
+        b.classList.remove('border-amber-400', 'bg-amber-400/20');
+        b.classList.add('border-slate-700');
+      });
+      btn.classList.add('border-amber-400', 'bg-amber-400/20');
+      playSound('tick');
+    }
+
+    function setTimer(seconds) {
+      timePerQuestion = seconds;
+      const b10 = document.getElementById('timer10Btn');
+      const b15 = document.getElementById('timer15Btn');
+      if (seconds === 10) {
+        b10.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
+        b15.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700";
+      } else {
+        b15.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
+        b10.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700";
+      }
+      playSound('tick');
+    }
+
+    function toggleTeacherModal() {
+      const modal = document.getElementById('teacherModal');
+      modal.classList.toggle('hidden');
+      playSound('tick');
+    }
+
+    // --- GAME ENGINE ---
+    function startGame() {
+      const nameInput = document.getElementById('playerName').value.trim();
+      playerName = nameInput || "Jawara Ekonomi";
+
+      document.getElementById('displayName').innerText = playerName;
+      document.getElementById('playerAvatarDisplay').innerText = selectedAvatar;
+
+      document.getElementById('screenLobby').classList.add('hidden');
+      document.getElementById('screenGame').classList.remove('hidden');
+      document.getElementById('screenGame').classList.add('flex');
+
+      currentQIndex = 0;
+      totalScore = 0;
+      updateScoreDisplay();
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isAnswered = false;
+      const q = questionsData[currentQIndex];
+
+      document.getElementById('qCurrentNum').innerText = currentQIndex + 1;
+      document.getElementById('qCategory').innerText = q.category;
+      document.getElementById('questionText').innerText = q.question;
+
+      // Update ProgressBar
+      const progressPercent = ((currentQIndex) / questionsData.length) * 100;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+      // Teacher Narration
+      const narrationBox = document.getElementById('teacherNarrationBox');
+      const narrationText = document.getElementById('teacherNarrationText');
+      narrationText.innerText = `"${q.narration}"`;
+      narrationBox.classList.remove('hidden');
+
+      // Render Options with Kahoot style colors
+      const optionColors = [
+        { bg: 'from-rose-600 to-red-700', border: 'border-rose-400/30', label: 'A' },
+        { bg: 'from-blue-600 to-indigo-700', border: 'border-blue-400/30', label: 'B' },
+        { bg: 'from-amber-500 to-yellow-600', border: 'border-amber-400/30', label: 'C' },
+        { bg: 'from-emerald-600 to-teal-700', border: 'border-emerald-400/30', label: 'D' }
+      ];
+
+      const optionsGrid = document.getElementById('optionsGrid');
+      optionsGrid.innerHTML = q.options.map((opt, i) => `
+        <button onclick="checkAnswer(${i})" id="optBtn_${i}"
+                class="btn-option p-4 md:p-5 rounded-2xl bg-gradient-to-r ${optionColors[i].bg} border ${optionColors[i].border} text-white font-bold text-left flex items-center justify-between shadow-lg">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-xl bg-black/20 flex items-center justify-center font-display text-sm border border-white/20">${optionColors[i].label}</span>
+            <span class="text-sm md:text-base">${opt.text}</span>
+          </div>
+          <i data-lucide="circle" class="w-5 h-5 text-white/50 opt-icon"></i>
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+
+      // Start Timer
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = timePerQuestion;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        playSound('tick');
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerRing = document.getElementById('timerRing');
+      timerRing.innerText = timeLeft;
+
+      if (timeLeft <= 3) {
+        timerRing.className = "w-12 h-12 rounded-full border-4 border-rose-500 flex items-center justify-center font-display font-bold text-lg text-rose-400 bg-slate-900/80 shadow-lg timer-pulse";
+      } else {
+        timerRing.className = "w-12 h-12 rounded-full border-4 border-amber-400 flex items-center justify-center font-display font-bold text-lg text-amber-300 bg-slate-900/80 shadow-lg";
+      }
+    }
+
+    function checkAnswer(selectedIndex) {
+      if (isAnswered) return;
+      isAnswered = true;
+      clearInterval(timerInterval);
+
+      const q = questionsData[currentQIndex];
+      const selectedOpt = q.options[selectedIndex];
+
+      // Calculate speed points: Base 500 + (timeLeft * 50)
+      const pointsGained = selectedOpt.isCorrect ? 500 + (timeLeft * 50) : 0;
+      totalScore += pointsGained;
+      updateScoreDisplay();
+
+      // Highlight options
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`optBtn_${idx}`);
+        btn.disabled = true;
+        if (opt.isCorrect) {
+          btn.classList.remove('opacity-50');
+          btn.classList.add('ring-4', 'ring-emerald-400', 'scale-[1.02]');
+        } else if (idx === selectedIndex && !opt.isCorrect) {
+          btn.classList.add('opacity-40', 'ring-2', 'ring-rose-500');
+        } else {
+          btn.classList.add('opacity-30');
+        }
+      });
+
+      // Show Feedback Modal after short delay
+      setTimeout(() => {
+        showFeedbackModal(selectedOpt.isCorrect, pointsGained, q.explanation);
+      }, 600);
+    }
+
+    function handleTimeOut() {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = questionsData[currentQIndex];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`optBtn_${idx}`);
+        btn.disabled = true;
+        if (opt.isCorrect) {
+          btn.classList.add('ring-4', 'ring-emerald-400');
+        } else {
+          btn.classList.add('opacity-30');
+        }
+      });
+
+      setTimeout(() => {
+        showFeedbackModal(false, 0, "Waktu habis! " + q.explanation, true);
+      }, 500);
+    }
+
+    function showFeedbackModal(isCorrect, points, explanation, isTimeout = false) {
+      const modal = document.getElementById('feedbackModal');
+      const iconContainer = document.getElementById('feedbackIconContainer');
+      const title = document.getElementById('feedbackTitle');
+      const ptsDisplay = document.getElementById('feedbackPoints');
+      const expDisplay = document.getElementById('feedbackExplanation');
+
+      if (isCorrect) {
+        playSound('correct');
+        iconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 shadow-xl bg-emerald-500/20 text-emerald-400 border-2 border-emerald-400/50";
+        iconContainer.innerText = "🎉";
+        title.innerText = "Jawaban Tepat!";
+        title.className = "font-display text-2xl md:text-3xl font-bold mb-1 text-emerald-400";
+        ptsDisplay.innerText = `+${points} Poin Kecepatan!`;
+        ptsDisplay.classList.remove('hidden');
+      } else {
+        playSound('wrong');
+        iconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 shadow-xl bg-rose-500/20 text-rose-400 border-2 border-rose-400/50";
+        iconContainer.innerText = isTimeout ? "⏰" : "❌";
+        title.innerText = isTimeout ? "Waktu Habis!" : "Kurang Tepat!";
+        title.className = "font-display text-2xl md:text-3xl font-bold mb-1 text-rose-400";
+        ptsDisplay.classList.add('hidden');
+      }
+
+      expDisplay.innerText = explanation;
+      modal.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      document.getElementById('feedbackModal').classList.add('hidden');
+      currentQIndex++;
+
+      if (currentQIndex < questionsData.length) {
+        loadQuestion();
+      } else {
+        showFinalLeaderboard();
+      }
+    }
+
+    function updateScoreDisplay() {
+      document.getElementById('scoreDisplay').innerText = `${totalScore} Poin`;
+    }
+
+    function showFinalLeaderboard() {
+      document.getElementById('screenGame').classList.remove('flex');
+      document.getElementById('screenGame').classList.add('hidden');
+      document.getElementById('screenResult').classList.remove('hidden');
+
+      document.getElementById('winnerName').innerText = `${selectedAvatar} ${playerName}`;
+      document.getElementById('winnerScore').innerText = `${totalScore} Pts`;
+
+      playSound('fanfare');
+
+      // Trigger Confetti
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    function resetGame() {
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenLobby').classList.remove('hidden');
+      playSound('tick');
+    }
+  </script>
+</body>
+</html>
